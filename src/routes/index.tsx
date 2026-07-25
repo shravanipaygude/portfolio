@@ -297,7 +297,7 @@ function SkillsSection() {
         <div className="mb-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-rose">
-              — 01 / Toolkit
+              — 01 / Skills
             </p>
             <h2 className="font-display text-cream text-5xl leading-[0.95] sm:text-7xl">
               A discipline of <em className="text-pink">craft</em>, <br />
@@ -649,12 +649,12 @@ function Footer() {
             href="mailto:hello@shravani.design"
             className="mt-8 inline-block border-b border-cream/40 pb-1 text-sm uppercase tracking-[0.3em] text-cream hover:border-pink hover:text-pink"
           >
-            hello@shravani.design
+            shravani.n.paygude@gmail.com
           </a>
         </div>
         <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.3em] text-cream/60">
           <a href="#" className="hover:text-pink">Instagram</a>
-          <a href="#" className="hover:text-pink">LinkedIn</a>
+          <a href="https://www.linkedin.com/in/shravanipaygude" className="hover:text-pink">LinkedIn</a>
           <a href="#" className="hover:text-pink">Read.cv</a>
           <a href="#" className="hover:text-pink">Are.na</a>
         </div>
