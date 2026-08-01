@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import portrait from "@/assets/portrait.png";
+import { CurvedCardCarousel } from "@/components/CurvedCardCarousel";
+import { SpiralHackathonBook } from "@/components/SpiralHackathonBook";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,76 +47,13 @@ const toneClass: Record<string, string> = {
   cream: "bg-cream text-ink border-cream/60",
 };
 
-type Project = {
-  index: string;
-  title: string;
-  subtitle: string;
-  year: string;
-  role: string;
-  description: string;
-  tech: string[];
-  link: string;
-  accent: string; // css color for page tint
-};
-
-const PROJECTS: Project[] = [
-
-  {
-    index: "01",
-    title: "PRAMĀN",
-    subtitle: "Centralised Digital Platform for Comprehensive Student Activity Record in HEIs",
-    year: "2025",
-    role: "Smart India Hackathon 25'",
-    description:
-      "PRAMĀN is a centralized platform designed to modernize how academic institutions manage student achievements by replacing manual paperwork with a streamlined verification workflow.\n\n[ Student Submits Certificate ] ➔ [ Admin Reviews & Authenticates ] ➔ [ Verified Profile & Instant Audit Reports Generated ]\n\nThis automates institutional compliance while providing students with employer-ready credentials.",
-    tech: ["HTML", "CSS", "JavaScript", "Node.js", "Express.js", "MongoDB", "AWS S3", "Postman"],
-    link: "#",
-    accent: "var(--burgundy)",
-  },
-  {
-    index: "02",
-    title: "Kintsugi Journal",
-    subtitle: "A mindful reading & writing companion",
-    year: "2024",
-    role: "Product Design",
-    description:
-      "An app that treats broken drafts as beautiful. Golden seam typography, gentle streaks, and a library that reads like a museum vitrine.",
-    tech: ["React Native", "Expo", "Reanimated"],
-    link: "#",
-    accent: "var(--rose)",
-  },
-  {
-    index: "03",
-    title: "Aperture Atlas",
-    subtitle: "Interactive photography archive",
-    year: "2024",
-    role: "Creative Development",
-    description:
-      "A cartography of light — an infinite scroll archive stitched from analog scans, with WebGL grain and dynamic contact-sheets.",
-    tech: ["Three.js", "WebGL", "Astro"],
-    link: "#",
-    accent: "var(--pink)",
-  },
-  {
-    index: "04",
-    title: "Verse & Vellum",
-    subtitle: "Poetry publishing platform",
-    year: "2023",
-    role: "Full-stack Design",
-    description:
-      "A quiet home for contemporary poets. Serif-first typography, generous margins, and a submission workflow that respects the writer's craft.",
-    tech: ["Remix", "Postgres", "Prisma"],
-    link: "#",
-    accent: "var(--cream-soft)",
-  },
-];
-
 function Index() {
   return (
-    <main className="bg-ink text-cream overflow-x-hidden">
+    <main className="bg-ink text-cream overflow-x-clip">
       <HeroSplit />
+      <CurvedCardCarousel />
       <SkillsSection />
-      <ProjectsFlipbook />
+      <SpiralHackathonBook />
       <Footer />
     </main>
   );
@@ -145,20 +84,20 @@ function HeroSplit() {
     };
   }, []);
 
-  // Scroll choreography:
-  //  0.00 – 0.45  →  slice opens (split)
-  //  0.30 – 0.65  →  portrait + name reveal
-  //  0.65 – 0.85  →  HOLD (nothing changes, user sees the portrait)
-  //  0.85 – 1.00  →  natural exit as next section arrives
-  const split = Math.min(progress / 0.45, 1);
-  const reveal = Math.min(Math.max((progress - 0.3) / 0.35, 0), 1);
-  const translate = split * 60; // vh
+  // Scroll choreography (progress: 0 -> 1):
+  //  0.00 – 0.20  →  slice opens (split: 0 -> 1) & portrait/name reveal (reveal: 0 -> 1)
+  //  0.20 – 0.85  →  HOLD / PINNED phase (user sees picture, name, details clearly)
+  //  0.85 – 1.00  →  gentle transition into Skills section
+  const split = Math.min(progress / 0.18, 1);
+  const reveal = Math.min(Math.max((progress - 0.01) / 0.17, 0), 1);
+  const holdOpacity = progress > 0.85 ? Math.max(1 - (progress - 0.85) / 0.15, 0) : 1;
+  const translate = split * 85; // vh displacement to move split text completely out
 
   return (
     <section
       ref={sectionRef}
       className="relative"
-      style={{ height: "320vh" }}
+      style={{ height: "260vh" }}
       aria-label="Hero"
     >
       {/* Sticky viewport */}
@@ -186,24 +125,32 @@ function HeroSplit() {
           </span>
         </div>
 
-        {/* Scroll hint */}
+        {/* Scroll hints */}
         <div
-          className="absolute bottom-8 left-1/2 z-30 -translate-x-1/2 text-[10px] uppercase tracking-[0.4em] text-cream/50 transition-opacity duration-500"
-          style={{ opacity: 1 - split }}
+          className="absolute bottom-8 left-1/2 z-30 -translate-x-1/2 text-[10px] uppercase tracking-[0.4em] text-cream/50 transition-opacity duration-300 pointer-events-none"
+          style={{ opacity: (1 - split) * holdOpacity }}
         >
           scroll to open ↓
         </div>
+        <div
+          className="absolute bottom-8 left-1/2 z-30 -translate-x-1/2 text-[10px] uppercase tracking-[0.4em] text-pink/80 transition-opacity duration-300 pointer-events-none"
+          style={{ opacity: split >= 1 && progress < 0.82 ? holdOpacity : 0 }}
+        >
+          scroll down to explore ↓
+        </div>
 
         {/* MY PORTFOLIO — clipped halves */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+        <div
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300"
+          style={{ opacity: split >= 1 ? Math.max(0, 1 - (progress - 0.18) * 5) : 1 }}
+        >
           <div className="relative h-[28vw] w-full max-w-[95vw] sm:h-[22vw]">
             {/* Top half */}
             <div
-              className="absolute inset-0 flex items-center justify-center"
+              className="absolute inset-0 flex items-center justify-center select-none"
               style={{
                 clipPath: "inset(0 0 50% 0)",
                 transform: `translateY(-${translate}vh)`,
-                transition: "transform 80ms linear",
                 willChange: "transform",
               }}
             >
@@ -213,11 +160,10 @@ function HeroSplit() {
             </div>
             {/* Bottom half */}
             <div
-              className="absolute inset-0 flex items-center justify-center"
+              className="absolute inset-0 flex items-center justify-center select-none"
               style={{
                 clipPath: "inset(50% 0 0 0)",
                 transform: `translateY(${translate}vh)`,
-                transition: "transform 80ms linear",
                 willChange: "transform",
               }}
             >
@@ -225,60 +171,111 @@ function HeroSplit() {
                 MY&nbsp;PORTFOLIO
               </h1>
             </div>
-            {/* Slice line */}
-            <div
-              aria-hidden
-              className="absolute left-0 right-0 top-1/2 h-px bg-rose/60"
-              style={{ opacity: split * 0.9 }}
+          </div>
+        </div>
+
+        {/* Revealed content container */}
+        <div
+          className="absolute inset-0 transition-opacity duration-150"
+          style={{ opacity: holdOpacity }}
+        >
+          {/* 1. Giant SHRAVANI text in background (z-[1]) */}
+          <div
+            className="absolute top-[8vh] sm:top-[6vh] inset-x-0 z-[1] flex justify-center pointer-events-none select-none overflow-hidden"
+            style={{
+              opacity: reveal,
+              transform: `translateY(${(1 - reveal) * -25}px)`,
+            }}
+          >
+            <h1 className="font-condensed text-[25vw] leading-none tracking-[0.02em] font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-burgundy via-rose/60 to-transparent opacity-85 drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+              SHRAVANI
+            </h1>
+          </div>
+
+          {/* 2. Centered Portrait image (z-[2]) */}
+          <div
+            className="absolute inset-0 z-[2] flex items-end justify-center pointer-events-none"
+            style={{
+              opacity: reveal,
+              transform: `translateY(${(1 - reveal) * 35}px)`,
+            }}
+          >
+            <img
+              src={portrait}
+              alt="Shravani Paygude portrait"
+              className="h-[80vh] sm:h-[86vh] max-h-[820px] w-auto object-contain drop-shadow-[0_30px_70px_rgba(0,0,0,0.85)]"
             />
           </div>
-        </div>
 
-        {/* Revealed name behind portrait (z-1) */}
-        <div
-          className="absolute inset-0 z-[1] flex items-center justify-center"
-          style={{ opacity: reveal }}
-        >
-          <div className="flex flex-col items-center leading-[0.82]">
-            <span className="font-display text-cream text-[22vw] tracking-tight sm:text-[17vw]">
-              SHRAVANI
-            </span>
-            <span className="font-display text-cream text-[22vw] tracking-tight sm:text-[17vw]">
-              PAYGUDE
-            </span>
+          {/* 3. Left overlay block (Hello, Name, Bio) (z-30) */}
+          <div
+            className="absolute left-6 sm:left-12 top-[22vh] sm:top-[25vh] z-30 max-w-[280px] sm:max-w-xs text-left pointer-events-auto"
+            style={{
+              opacity: reveal,
+              transform: `translateX(${(1 - reveal) * -20}px)`,
+            }}
+          >
+            <div className="font-script text-rose text-3xl sm:text-4xl mb-[-0.1em] opacity-95">
+              Hello, I&apos;m
+            </div>
+            <div className="font-condensed text-cream text-[11vw] sm:text-[5.5vw] font-bold leading-[0.88] tracking-tight drop-shadow-md select-none">
+              <div>SHRAVANI</div>
+              <div>PAYGUDE</div>
+            </div>
+            <div className="text-pink font-bold text-[11px] sm:text-xs tracking-[0.22em] uppercase mt-3 mb-2.5">
+              Web Designer &amp; UI/UX Creator
+            </div>
+            <p className="text-cream/80 text-xs sm:text-[13px] font-light leading-relaxed drop-shadow">
+              I design and build stylish, user-focused web experiences that combine creativity with strategy. Passionate about clean design, smooth interactions, and details that make a difference.
+            </p>
           </div>
-        </div>
 
-        {/* Portrait on top (z-2) */}
-        <div
-          className="absolute inset-0 z-[2] flex items-end justify-center"
-          style={{
-            opacity: reveal,
-            transform: `translateY(${(1 - reveal) * 40}px)`,
-            transition: "transform 120ms linear",
-          }}
-        >
-          <img
-            src={portrait}
-            alt="Shravani Paygude portrait"
-            width={1024}
-            height={1536}
-            className="pointer-events-none h-[92vh] w-auto object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)]"
-          />
-        </div>
+          {/* 4. Right overlay block (Idea badge + Stats vertical stack) (z-30) */}
+          <div
+            className="absolute right-6 sm:right-12 top-[22vh] sm:top-[25vh] z-30 flex flex-col items-end text-right pointer-events-auto"
+            style={{
+              opacity: reveal,
+              transform: `translateX(${(1 - reveal) * 20}px)`,
+            }}
+          >
+            {/* Floating idea badge */}
+            <div className="hidden sm:flex items-center gap-3 bg-ink-deep/80 backdrop-blur-md border border-rose/30 px-4 py-2.5 rounded-full mb-8 shadow-xl max-w-[230px] text-left">
+              <div className="w-7 h-7 rounded-full border border-pink/50 flex items-center justify-center text-pink text-xs font-bold bg-burgundy/60 shrink-0">
+                ✦
+              </div>
+              <span className="text-[11px] text-cream/90 font-light leading-snug">
+                Turning ideas into powerful digital experiences.
+              </span>
+            </div>
 
-        {/* Side meta */}
-        <div
-          className="absolute bottom-8 right-6 z-30 max-w-[220px] text-right text-[11px] uppercase tracking-[0.28em] text-cream/60 sm:right-10"
-          style={{ opacity: reveal }}
-        >
-          Designer &amp; <br /> Creative developer <br /> Pune · IN
-        </div>
-        <div
-          className="absolute bottom-8 left-6 z-30 text-[11px] uppercase tracking-[0.28em] text-cream/60 sm:left-10"
-          style={{ opacity: reveal }}
-        >
-          Est. <span className="text-pink">2020</span>
+            {/* Stats list */}
+            <div className="flex flex-col gap-3 min-w-[140px] sm:min-w-[170px]">
+              <div className="border-t border-cream/20 pt-2.5 pb-1">
+                <div className="font-condensed text-3xl sm:text-4xl font-bold text-pink leading-none">
+                  3+
+                </div>
+                <div className="text-[9px] sm:text-[10px] tracking-[0.2em] text-cream/70 uppercase mt-0.5 font-medium">
+                  Years Experience
+                </div>
+              </div>
+              <div className="border-t border-cream/20 pt-2.5 pb-1">
+                <div className="font-condensed text-3xl sm:text-4xl font-bold text-pink leading-none">
+                  40+
+                </div>
+                <div className="text-[9px] sm:text-[10px] tracking-[0.2em] text-cream/70 uppercase mt-0.5 font-medium">
+                  Projects Completed
+                </div>
+              </div>
+              <div className="border-t border-cream/20 pt-2.5 pb-1">
+                <div className="font-condensed text-3xl sm:text-4xl font-bold text-pink leading-none">
+                  20+
+                </div>
+                <div className="text-[9px] sm:text-[10px] tracking-[0.2em] text-cream/70 uppercase mt-0.5 font-medium">
+                  Happy Clients
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -362,270 +359,6 @@ function SkillsSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-/* --------------------------- FLIPBOOK --------------------------- */
-
-function ProjectsFlipbook() {
-  // Each "flip" corresponds to a project; page 0 is cover.
-  const [page, setPage] = useState(0);
-  const total = PROJECTS.length;
-
-  const next = () => setPage((p) => Math.min(p + 1, total));
-  const prev = () => setPage((p) => Math.max(p - 1, 0));
-
-  // Swipe handling
-  const startX = useRef<number | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => {
-    startX.current = e.touches[0].clientX;
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (startX.current == null) return;
-    const dx = e.changedTouches[0].clientX - startX.current;
-    if (dx < -40) next();
-    else if (dx > 40) prev();
-    startX.current = null;
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  return (
-    <section
-      id="work"
-      className="relative overflow-hidden bg-ink px-4 py-28 sm:px-10 sm:py-40"
-    >
-      {/* backdrop texture */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(60% 40% at 50% 20%, rgba(155,45,60,0.25), transparent 60%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-6xl">
-        <div className="mb-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-rose">
-              — 02 / Selected Work
-            </p>
-            <h2 className="font-display text-cream text-5xl leading-[0.95] sm:text-7xl">
-              Turn the <em className="text-pink">page</em>.
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm text-cream/70">
-            A hand-bound archive of recent projects. Click a corner, use the
-            arrows, or swipe — every spread opens a new world.
-          </p>
-        </div>
-
-        <div
-          className="relative mx-auto"
-          style={{ perspective: "2400px" }}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          {/* Book */}
-          <div className="relative mx-auto aspect-[16/10] w-full max-w-5xl">
-            {/* Book base (right static page under stack) */}
-            <div className="absolute inset-0 grid grid-cols-2 overflow-hidden rounded-r-2xl rounded-l-2xl bg-cream text-ink shadow-[0_40px_120px_rgba(0,0,0,0.6)]">
-              {/* Left static base — last flipped project shown */}
-              <BookPageLeft project={PROJECTS[Math.max(0, page - 1)] ?? PROJECTS[0]} />
-              {/* Right static base — current project */}
-              <BookPageRight
-                project={PROJECTS[Math.min(page, total - 1)]}
-                pageNum={Math.min(page, total - 1) + 1}
-                total={total}
-              />
-            </div>
-
-            {/* Flipping pages stacked at right */}
-            {PROJECTS.map((proj, i) => {
-              const flipped = i < page;
-              return (
-                <div
-                  key={i}
-                  className="absolute inset-y-0 left-1/2 right-0"
-                  style={{
-                    transformStyle: "preserve-3d",
-                    transformOrigin: "left center",
-                    transform: flipped ? "rotateY(-180deg)" : "rotateY(0deg)",
-                    transition:
-                      "transform 900ms cubic-bezier(0.65, 0.05, 0.36, 1)",
-                    zIndex: flipped ? i : total - i,
-                  }}
-                >
-                  {/* Front (right side, before flip) */}
-                  <div
-                    className="absolute inset-0 overflow-hidden rounded-r-2xl bg-cream text-ink"
-                    style={{ backfaceVisibility: "hidden" }}
-                  >
-                    <BookPageRight
-                      project={proj}
-                      pageNum={i + 1}
-                      total={total}
-                    />
-                  </div>
-                  {/* Back (becomes left side after flip) */}
-                  <div
-                    className="absolute inset-0 overflow-hidden rounded-l-2xl bg-cream-soft text-ink"
-                    style={{
-                      backfaceVisibility: "hidden",
-                      transform: "rotateY(180deg)",
-                    }}
-                  >
-                    <BookPageLeft project={proj} />
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Spine shadow */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-[999] w-6 -translate-x-1/2"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(0,0,0,0.35), rgba(0,0,0,0) 40%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35))",
-              }}
-            />
-          </div>
-
-          {/* Controls */}
-          <div className="mt-10 flex items-center justify-center gap-6">
-            <button
-              onClick={prev}
-              disabled={page === 0}
-              className="rounded-full border border-cream/20 px-6 py-3 text-xs uppercase tracking-[0.3em] text-cream transition-colors hover:border-pink hover:text-pink disabled:opacity-30"
-            >
-              ← Prev
-            </button>
-            <span className="font-display text-cream text-2xl">
-              {String(Math.min(page + 1, total)).padStart(2, "0")}
-              <span className="text-cream/40"> / {String(total).padStart(2, "0")}</span>
-            </span>
-            <button
-              onClick={next}
-              disabled={page >= total}
-              className="rounded-full border border-cream/20 px-6 py-3 text-xs uppercase tracking-[0.3em] text-cream transition-colors hover:border-pink hover:text-pink disabled:opacity-30"
-            >
-              Next →
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function BookPageLeft({ project }: { project: Project }) {
-  return (
-    <div className="relative h-full w-full p-8 sm:p-12">
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(0,0,0,0.08), transparent 20%)",
-        }}
-      />
-      <div className="relative flex h-full flex-col justify-between">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.4em] text-burgundy">
-            Case — {project.index}
-          </p>
-          <div
-            className="mt-6 aspect-[4/3] w-full rounded-md"
-            style={{
-              background: `linear-gradient(135deg, ${project.accent}, oklch(0.14 0.01 40))`,
-            }}
-          >
-            <div className="flex h-full items-end p-4">
-              <span className="font-display text-cream text-2xl leading-none">
-                {project.title}
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="text-[10px] uppercase tracking-[0.35em] text-ink/50">
-          {project.year} · {project.role}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BookPageRight({
-  project,
-  pageNum,
-  total,
-}: {
-  project: Project;
-  pageNum: number;
-  total: number;
-}) {
-  return (
-    <div className="relative h-full w-full p-8 sm:p-12">
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(-90deg, rgba(0,0,0,0.08), transparent 20%)",
-        }}
-      />
-      <div className="relative flex h-full flex-col justify-between">
-        <div>
-          <div className="flex items-baseline justify-between">
-            <p className="text-[10px] uppercase tracking-[0.4em] text-burgundy">
-              {project.index} — {project.role}
-            </p>
-            <span className="text-[10px] uppercase tracking-[0.35em] text-ink/40">
-              {project.year}
-            </span>
-          </div>
-          <h3 className="font-display mt-6 text-4xl leading-[0.95] text-ink sm:text-5xl">
-            {project.title}
-          </h3>
-          <p className="mt-3 max-w-md text-sm italic text-burgundy">
-            {project.subtitle}
-          </p>
-          <p className="mt-6 max-w-md text-sm leading-relaxed text-ink/75">
-            {project.description}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.tech.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-ink/20 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-ink/70"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-end justify-between">
-          <a
-            href={project.link}
-            className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-burgundy"
-          >
-            View live
-            <span className="transition-transform group-hover:translate-x-1">→</span>
-          </a>
-          <span className="text-[10px] uppercase tracking-[0.35em] text-ink/40">
-            {String(pageNum).padStart(2, "0")} / {String(total).padStart(2, "0")}
-          </span>
-        </div>
-      </div>
-    </div>
   );
 }
 
